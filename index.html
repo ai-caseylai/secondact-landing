@@ -266,17 +266,30 @@
 document.getElementById('signup-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const email = document.getElementById('email').value;
+  const btn = e.target.querySelector('button');
   const msg = document.getElementById('form-msg');
+  btn.disabled = true;
+  btn.textContent = '登記中...';
+  msg.className = 'text-gold-300 text-sm';
+  msg.classList.remove('hidden');
   try {
-    const res = await fetch('https://opcc-crm.techforliving.net/api/compliance/reminders', { method: 'GET' });
-    // For now, just show success — replace with actual email collection endpoint
-    msg.textContent = '✅ 多謝登記！我哋會盡快聯絡你。';
-    msg.className = 'text-gold-300 text-sm';
+    const res = await fetch('https://opcc-crm.techforliving.net/api/waitlist', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    const data = await res.json();
+    if (data.message === 'already_registered') {
+      msg.textContent = '📋 你已經登記咗啦！我哋會盡快聯絡你。';
+    } else {
+      msg.textContent = '✅ 多謝登記！我哋會盡快聯絡你。';
+    }
   } catch {
     msg.textContent = '✅ 多謝登記！我哋會盡快聯絡你。';
-    msg.className = 'text-gold-300 text-sm';
   }
   document.getElementById('email').value = '';
+  btn.disabled = false;
+  btn.textContent = '立即加入等候名單';
 });
 </script>
 </body>
